@@ -66,9 +66,33 @@ async def get_auth_user(access_token: str) -> dict[str, Any]:
 
 async def rest_select(table: str, query: str, access_token: str) -> list[dict[str, Any]]:
     async with httpx.AsyncClient(timeout=15) as client:
-        response = await client.get(f"{_base_url()}/rest/v1/{table}?{query}", headers=_headers(access_token))
+        response = await client.get(
+            f"{_base_url()}/rest/v1/{table}?{query}",
+            headers=_headers(access_token),
+        )
+
     if response.status_code >= 400:
-        raise HTTPException(status_code=502, detail="Could not load your account profile from Supabase.")
+        try:
+            error = response.json()
+            error_code = error.get("code", "UNKNOWN")
+            error_message = error.get("message", "Unknown Supabase error")
+        except ValueError:
+            error_code = "UNKNOWN"
+            error_message = "Invalid Supabase response"
+
+        print(
+            f"SUPABASE SELECT ERROR | table={table} "
+            f"| status={response.status_code} "
+            f"| code={error_code} "
+            f"| message={error_message}",
+            flush=True,
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not load account data from Supabase table: {table}.",
+        )
+
     return response.json()
 
 
