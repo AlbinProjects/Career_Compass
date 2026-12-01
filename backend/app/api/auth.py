@@ -23,23 +23,39 @@ REFRESH_COOKIE = "cc_refresh_token"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 
 
-def _cookie_options() -> dict[str, Any]:
+
+def _cookie_options(max_age: int = COOKIE_MAX_AGE) -> dict[str, Any]:
     return {
         "httponly": True,
         "secure": settings.app_env == "production",
         "samesite": settings.cookie_samesite.lower(),
         "path": "/",
-        "max_age": COOKIE_MAX_AGE,
+        "max_age": max_age,
     }
+
+
 
 
 def _set_session_cookies(response: Response, session: dict[str, Any]) -> None:
     access = session.get("access_token")
     refresh = session.get("refresh_token")
+
     if access:
-        response.set_cookie(ACCESS_COOKIE, access, max_age=int(session.get("expires_in") or COOKIE_MAX_AGE), **_cookie_options())
+        access_max_age = int(
+            session.get("expires_in") or COOKIE_MAX_AGE
+        )
+        response.set_cookie(
+            ACCESS_COOKIE,
+            access,
+            **_cookie_options(max_age=access_max_age),
+        )
+
     if refresh:
-        response.set_cookie(REFRESH_COOKIE, refresh, **_cookie_options())
+        response.set_cookie(
+            REFRESH_COOKIE,
+            refresh,
+            **_cookie_options(),
+        )
 
 
 def _clear_session_cookies(response: Response) -> None:
