@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     # Gemini credentials are only read by the Python backend.
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
 
     model_config = SettingsConfigDict(
         env_file=".env",

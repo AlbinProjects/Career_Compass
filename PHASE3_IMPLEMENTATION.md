@@ -17,7 +17,7 @@
 
 1. Install updated dependencies: `cd backend && python -m pip install -r requirements.txt`.
 2. Add `GEMINI_API_KEY` to `backend/.env`; keep it server-only.
-3. Keep `GEMINI_MODEL=gemini-2.5-flash` or set a model enabled for your Google AI Studio API key.
+3. Keep `GEMINI_MODEL=gemini-3.8-flash` or set a model enabled for your Google AI Studio API key.
 4. Start FastAPI and the Vite frontend.
 5. Sign in with a student account, open Resume Builder, upload a PDF/DOCX, optionally paste a job description, and check the AI-processing consent box.
 

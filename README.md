@@ -195,7 +195,7 @@ keeping the original in-browser resume builder and keyword checker intact.
 1. Update the backend dependencies from the `backend` directory:
    `python -m pip install -r requirements.txt`
 2. Add a Gemini API key to `backend/.env` as `GEMINI_API_KEY=...`.
-3. Keep `GEMINI_MODEL=gemini-2.5-flash` unless you intentionally choose another
+3. Keep `GEMINI_MODEL=gemini-3.8-flash` unless you intentionally choose another
    model available to your Google AI Studio project.
 4. Restart FastAPI. The platform status page reports whether a Gemini key is
    configured; it never returns the key itself.
