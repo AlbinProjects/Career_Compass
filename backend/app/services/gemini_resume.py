@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import logging
-import asyncio
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -54,8 +53,7 @@ async def analyse_with_gemini(resume_text: str, job_description: str | None) -> 
 
     client = genai.Client(api_key=settings.gemini_api_key)
     try:
-        response = await asyncio.to_thread(
-            client.models.generate_content,
+        response = await client.aio.models.generate_content(
             model=settings.gemini_model,
             contents=_analysis_prompt(resume_text, job_description),
             config=types.GenerateContentConfig(

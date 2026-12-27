@@ -1,9 +1,8 @@
 
-"""Resume PDF generation and authenticated analysis endpoints."""
+"""Authenticated resume analysis endpoints."""
 from __future__ import annotations
 
 from typing import Any
-from urllib.parse import quote
 
 from fastapi import (
     APIRouter,
@@ -11,34 +10,21 @@ from fastapi import (
     File,
     Form,
     HTTPException,
-    Response,
     UploadFile,
 )
 
 from app.api.auth import require_user
-from app.schemas.resume import ResumeAnalysis, ResumeDraft
+from app.schemas.resume import ResumeAnalysis
 from app.services.gemini_resume import analyse_with_gemini
 from app.services.resume_parser import extract_resume_text
-from app.services.resume_pdf import generate_resume_pdf
 
-router = APIRouter(prefix="/resume")
-
-
-@router.post("/pdf", tags=["Resume builder"], response_class=Response)
-def download_resume_pdf(resume: ResumeDraft) -> Response:
-    try:
-        pdf = generate_resume_pdf(resume)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    name = "".join(char if char.isalnum() or char in "_-" else "_" for char in resume.full_name)
-    filename = quote(f"{name}_resume.pdf")
-    disposition = f'attachment; filename="{filename}"'
-    if "%" in filename:
-        disposition = f"attachment; filename*=UTF-8''{filename}"
-    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": disposition})
+router = APIRouter(
+    prefix="/resume",
+    tags=["AI resume analysis"],
+)
 
 
-@router.post("/analyze", tags=["AI resume analysis"], response_model=ResumeAnalysis)
+@router.post("/analyze", response_model=ResumeAnalysis)
 async def analyse_resume(
     file: UploadFile = File(...),
     job_description: str | None = Form(
