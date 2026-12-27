@@ -4,7 +4,7 @@ from __future__ import annotations
 from io import BytesIO
 from pathlib import Path
 
-import pymupdf as fitz
+import fitz
 from docx import Document
 from fastapi import HTTPException, UploadFile
 
